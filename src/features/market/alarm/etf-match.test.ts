@@ -130,6 +130,33 @@ describe("ema angle leaders", () => {
     ]);
   });
 
+  it("keeps only the deepest angle on SPY's side", () => {
+    const steep = rangedBars([100, 112], 100, 112);
+    const mild = rangedBars([100, 104], 100, 112);
+    const drop = rangedBars([112, 100], 100, 112);
+    const shallow = rangedBars([112, 108], 100, 112);
+    const rows = [
+      { symbol: "DIA", panes: { "1m": steep, "5m": shallow, "15m": drop } },
+      { symbol: "COST", panes: { "1m": drop, "5m": drop, "15m": mild } },
+      { symbol: "V", panes: { "1m": mild, "5m": steep, "15m": shallow } },
+    ];
+    const withSpy = angleLeaders(rows, { "1m": mild, "5m": drop, "15m": mild });
+    expect(withSpy["1m"].spy).toBe(1);
+    expect(withSpy["1m"].up?.symbol).toBe("DIA");
+    expect(withSpy["1m"].down).toBeNull();
+    expect(withSpy["5m"].spy).toBe(-1);
+    expect(withSpy["5m"].down?.symbol).toBe("COST");
+    expect(withSpy["5m"].up).toBeNull();
+    expect(withSpy["15m"].up?.symbol).toBe("COST");
+    expect(withSpy["15m"].down).toBeNull();
+    expect(angleMarksFor(withSpy, "DIA").map((mark) => `${mark.frame}:${mark.tone}`)).toEqual(["1m:up"]);
+    expect(angleMarksFor(withSpy, "COST").map((mark) => `${mark.frame}:${mark.tone}`)).toEqual([
+      "5m:down",
+      "15m:up",
+    ]);
+    expect(angleMarksFor(withSpy, "V")).toEqual([]);
+  });
+
   it("names a ticker only when it leads every timeframe on that side", () => {
     const tsla = { symbol: "TSLA", angle: 12 };
     const partial = {

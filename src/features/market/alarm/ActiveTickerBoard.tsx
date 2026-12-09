@@ -191,29 +191,39 @@ export function latestEmaAngle(bars: BbSparkline15mBar[], aspect = 1, slotCount 
 }
 
 export type AnglePick = { symbol: string; angle: number };
-export type AngleLeaders = Record<Frame, { up: AnglePick | null; down: AnglePick | null }>;
+export type AngleLeaders = Record<
+  Frame,
+  { up: AnglePick | null; down: AnglePick | null; spy?: 1 | -1 | 0 | null }
+>;
 
 const ANGLE_FRAMES: Frame[] = ["1m", "5m", "15m"];
 /** Width / height of each pane. Matches the solo graph boxes. */
 const PANE_ASPECT: Record<Frame, number> = { "1m": 15 / 8, "5m": 23 / 12, "15m": 1 };
 
-export function angleLeaders(rows: Array<{ symbol: string; panes: Panes | undefined }>): AngleLeaders {
+export function angleLeaders(
+  rows: Array<{ symbol: string; panes: Panes | undefined }>,
+  spyPanes?: Panes | null,
+): AngleLeaders {
   const leaders = {} as AngleLeaders;
   for (const frame of ANGLE_FRAMES) {
     const ranked = rows.flatMap((row) => {
       const angle = latestEmaAngle(row.panes?.[frame] ?? [], PANE_ASPECT[frame], PANE_SLOTS[frame]);
       return angle == null ? [] : [{ symbol: row.symbol.trim().toUpperCase(), angle }];
     });
+    const spyAngle = spyPanes
+      ? latestEmaAngle(spyPanes[frame] ?? [], PANE_ASPECT[frame], PANE_SLOTS[frame])
+      : null;
+    const spy = spyAngle == null ? null : spyAngle > 0 ? 1 : spyAngle < 0 ? -1 : 0;
     if (ranked.length === 0) {
-      leaders[frame] = { up: null, down: null };
+      leaders[frame] = { up: null, down: null, spy };
       continue;
     }
-    const up = ranked.reduce((best, row) => (row.angle > best.angle ? row : best));
-    const down = ranked.reduce((best, row) => (row.angle < best.angle ? row : best));
-    leaders[frame] = {
-      up: up.angle > 0 ? up : null,
-      down: down.angle < 0 ? down : null,
-    };
+    const steepestUp = ranked.reduce((best, row) => (row.angle > best.angle ? row : best));
+    const steepestDown = ranked.reduce((best, row) => (row.angle < best.angle ? row : best));
+    // SPY chooses the side. The winner on that side is still the deepest angle.
+    const up = spy === -1 || spy === 0 ? null : steepestUp.angle > 0 ? steepestUp : null;
+    const down = spy === 1 || spy === 0 ? null : steepestDown.angle < 0 ? steepestDown : null;
+    leaders[frame] = { up, down, spy };
   }
   return leaders;
 }
@@ -284,25 +294,47 @@ function AngleLeadersBar({ leaders, blinkOn }: { leaders: AngleLeaders; blinkOn:
       className="rounded border border-ocean-mid/40 bg-ocean-deep/40 px-2 py-1.5"
       aria-label="Steepest visual angle by timeframe"
     >
-      <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-ocean-sand">Visual angle</p>
+      <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-ocean-sand">
+        Visual angle <span className="font-normal normal-case tracking-normal">with SPY</span>
+      </p>
       <ul className="space-y-1">
-        {ANGLE_FRAMES.map((frame) => (
-          <li key={frame} className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]">
-            <span className="w-8 shrink-0 font-display font-bold text-ocean-foam">{frame}</span>
-            <span className="text-ocean-sand">positive</span>
-            <AngleChoice
-              pick={leaders[frame].up}
-              tone="up"
-              blink={blinkOn && sweeps.up === leaders[frame].up?.symbol}
-            />
-            <span className="text-ocean-sand">negative</span>
-            <AngleChoice
-              pick={leaders[frame].down}
-              tone="down"
-              blink={blinkOn && sweeps.down === leaders[frame].down?.symbol}
-            />
-          </li>
-        ))}
+        {ANGLE_FRAMES.map((frame) => {
+          const spy = leaders[frame].spy;
+          const showUp = spy == null || spy === 1;
+          const showDown = spy == null || spy === -1;
+          if (!showUp && !showDown) return null;
+          const upTitle = spy === 1 ? "SPY is rising. Deepest rise on this timeframe." : undefined;
+          const downTitle = spy === -1 ? "SPY is falling. Deepest drop on this timeframe." : undefined;
+          return (
+            <li key={frame} className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]">
+              <span className="w-8 shrink-0 font-display font-bold text-ocean-foam">{frame}</span>
+              {showUp ? (
+                <>
+                  <span className="text-ocean-sand" title={upTitle}>
+                    positive
+                  </span>
+                  <AngleChoice
+                    pick={leaders[frame].up}
+                    tone="up"
+                    blink={blinkOn && sweeps.up === leaders[frame].up?.symbol}
+                  />
+                </>
+              ) : null}
+              {showDown ? (
+                <>
+                  <span className="text-ocean-sand" title={downTitle}>
+                    negative
+                  </span>
+                  <AngleChoice
+                    pick={leaders[frame].down}
+                    tone="down"
+                    blink={blinkOn && sweeps.down === leaders[frame].down?.symbol}
+                  />
+                </>
+              ) : null}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
@@ -1009,7 +1041,12 @@ export function ActiveTickerBoard({
   const { snapshot: loaded, error } = useSnapshot(refreshKey, live, !showingReview);
   const snapshot = review ?? loaded;
   const forming = useFormingMinutes(
-    tickers.map((ticker) => ticker.symbol.trim().toUpperCase()).filter(Boolean),
+    Array.from(
+      new Set([
+        ...tickers.map((ticker) => ticker.symbol.trim().toUpperCase()).filter(Boolean),
+        "SPY",
+      ]),
+    ),
     live && !showingReview,
   );
   const hourBySymbol = useHourContext(refreshKey, !showingReview);
@@ -1060,6 +1097,7 @@ export function ActiveTickerBoard({
     snapshot?.windowStartEt && snapshot.windowEndEt
       ? `${snapshot.windowStartEt.slice(11, 16)}–${snapshot.windowEndEt.slice(11, 16)} ET`
       : "";
+  const spySymbol = snapshot?.bySymbol.SPY ? "SPY" : "spy";
   const leaders = angleLeaders(
     arranged.map((ticker) => ({
       symbol: ticker.symbol,
@@ -1067,6 +1105,7 @@ export function ActiveTickerBoard({
         displayPanes(snapshot?.bySymbol[ticker.symbol]?.panes, forming[ticker.symbol.trim().toUpperCase()]),
       ),
     })),
+    visiblePanes(displayPanes(snapshot?.bySymbol[spySymbol]?.panes, forming.SPY ?? forming.spy)),
   );
   const sweeps = leaderOnEveryFrame(leaders);
   const fit = fitViewport
