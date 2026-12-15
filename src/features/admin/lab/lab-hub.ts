@@ -1,4 +1,4 @@
-export type LabHubView = "hub" | "research" | "lab1" | "e05Saliendo" | "orbBreakout";
+export type LabHubView = "hub" | "research" | "lab1" | "e05Saliendo" | "orbBreakout" | "basicStudies";
 
 export type LabHubMeta = {
   id: Exclude<LabHubView, "hub">;
@@ -12,6 +12,7 @@ export const LAB_HUB_ORDER: Array<Exclude<LabHubView, "hub">> = [
   "lab1",
   "e05Saliendo",
   "orbBreakout",
+  "basicStudies",
 ];
 
 export const LAB_HUB: Record<Exclude<LabHubView, "hub">, LabHubMeta> = {
@@ -40,6 +41,12 @@ export const LAB_HUB: Record<Exclude<LabHubView, "hub">, LabHubMeta> = {
     title: "ORB breakout research",
     description:
       "Opening range entry_ready hit rate + follow-through (Alpaca bars) — 09:45–11:30 ET",
+  },
+  basicStudies: {
+    id: "basicStudies",
+    anchorId: "admin-lab-basic-studies",
+    title: "Basic studies",
+    description: "basic-candle pattern and basic-sma200 — measures are ready, runs wait",
   },
 };
 

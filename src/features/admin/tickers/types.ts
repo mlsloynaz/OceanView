@@ -335,6 +335,7 @@ export type AlarmFollow = {
 
 export type AlarmStudy = {
   optionA?: AlarmFollow | null;
+  optionCurrent?: AlarmFollow | null;
   optionB?: AlarmFollow | null;
   optionC?: AlarmFollow | null;
   optionD?: AlarmFollow | null;

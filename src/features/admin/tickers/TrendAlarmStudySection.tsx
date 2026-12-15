@@ -46,10 +46,11 @@ function TickerRow({ row }: { row: TrendProfileRow }) {
           Option B ≥ {optionB?.ang ?? "—"}° and {fmtSep(optionB?.sep)}
         </div>
         <div className="text-[10px] font-normal text-ocean-sand">
-          Option C ≥ {optionC?.ang ?? "—"}° and {fmtSep(optionC?.sep)}
+          New Option C ≥ {optionC?.ang ?? "—"}° and {fmtSep(optionC?.sep)}
         </div>
       </td>
       <Cell row={study?.optionA} />
+      <Cell row={study?.optionCurrent} />
       <Cell row={optionB} />
       <Cell row={optionC} />
       <Cell row={study?.optionD} />
@@ -69,13 +70,13 @@ export function TrendAlarmStudySection({ data, loading }: Props) {
       <div className="max-w-3xl">
         <h3 className="text-sm font-semibold text-ocean-foam">Trend-alarm study</h3>
         <p className="mt-1 text-xs leading-relaxed text-ocean-sand">
-          Option A is the current 5-minute alarm. Option B is a 1-minute EMA cross whose angle is
-          at least the saved angle and whose separation is at least the saved 1-minute separation
-          for that ticker. Option C opens on a 5-minute EMA cross, or when price touches EMA 10 or
-          EMA 21 while EMA 10 is already on the trade side of EMA 21. Its angle and separation come
-          from that ticker's saved 5-minute profile. Option D keeps an Option B cross only when
-          that minute sits inside a 5-minute bar that also meets Option C. The percentage is how
-          often price then moved $1 with the entry within 30 minutes. The live alarm is unchanged.
+          Option A is the previous 5-minute alarm. Option-current is the alarm that is active now:
+          a 1-minute EMA cross, or a finished 5-minute cross or touch, and when both are open the
+          1-minute cross inside that 5-minute bar comes first. Option B is that 1-minute cross on
+          its own. New Option C reads the 5-minute candle while it is still forming, on the first
+          minute of a cross or of a touch of EMA 10 or EMA 21 while the averages are stacked with
+          the trade. Option D keeps an Option B cross when that minute is in a candle that already
+          meets New Option C. The percentage is how often price then moved $1 within 30 minutes.
         </p>
       </div>
       {data?.message ? <p className="text-xs text-ocean-sand/90">{data.message}</p> : null}
@@ -85,15 +86,16 @@ export function TrendAlarmStudySection({ data, loading }: Props) {
             <tr>
               <th className="px-3 py-2 font-medium">Ticker</th>
               <OptionHead name="Option A" />
+              <OptionHead name="Option-current" />
               <OptionHead name="Option B" />
-              <OptionHead name="Option C" />
+              <OptionHead name="New Option C" />
               <OptionHead name="Option D" />
             </tr>
           </thead>
           <tbody>
             {ranked.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-3 py-6 text-ocean-sand">
+                <td colSpan={6} className="px-3 py-6 text-ocean-sand">
                   {loading ? "Loading…" : "No alarm study yet. Calculate from Alpaca on the 5m trend change tab."}
                 </td>
               </tr>

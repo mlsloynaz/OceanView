@@ -13,6 +13,8 @@ describe("alarm-routes", () => {
   it("accepts known tabs", () => {
     expect(isAlarmsTab("strategy")).toBe(true);
     expect(isAlarmsTab("movement")).toBe(true);
+    expect(isAlarmsTab("learning")).toBe(true);
+    expect(alarmsPath("learning")).toBe("/alarms/learning");
     expect(isAlarmsTab("alarm")).toBe(false);
   });
 });

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { MarketAlarmPanel } from "@/features/market/alarm/MarketAlarmPanel";
+import { LearningReport } from "./LearningReport";
 import { useAlarms } from "./AlarmsProvider";
 import { AlarmsTabToggle } from "./AlarmsTabToggle";
 import {
@@ -37,14 +38,19 @@ export function AlarmsPage() {
           </h1>
           <p className="mt-1 text-sm text-ocean-sand">
             Strategy confirmation watches and movement / breakout alarms — off the Live page.
-            {tab === "strategy"
-              ? " Add from SemiFinal (Monitor), then Start polling on each watch."
-              : " Each movement you are watching has its own tab, including breakout."}
+            {tab === "learning"
+              ? " Mag Last on each ticker, the active alarm, and the SPX indicator. Suggestions stay unapplied."
+              : tab === "strategy"
+                ? " Add from SemiFinal (Monitor), then Start polling on each watch."
+                : " Each movement you are watching has its own tab, including breakout."}
           </p>
         </div>
         <AlarmsTabToggle tab={tab} onChange={setTab} />
       </div>
 
+      {tab === "learning" ? (
+        <LearningReport />
+      ) : (
       <MarketAlarmPanel
         section={tab}
         title={ALARMS_TAB_LABELS[tab]}
@@ -93,6 +99,7 @@ export function AlarmsPage() {
         onCancelOrb5mAuto={alarms.cancelOrb5mAutoJob}
         onMovementWatchJobChange={alarms.applyMovementWatchJob}
       />
+      )}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { AdminPaneThumbnail } from "@/features/admin/components/AdminPaneThumbnail";
 import { ResearchStatsPane } from "@/features/admin/research-stats/ResearchStatsPane";
 import { Lab1Pane } from "./Lab1Pane";
+import { LabBasicStudiesPane } from "./LabBasicStudiesPane";
 import { LabE05SaliendoPane } from "./LabE05SaliendoPane";
 import { LabOrbBreakoutPane } from "./LabOrbBreakoutPane";
 import {
@@ -42,6 +43,14 @@ function IconE05() {
   );
 }
 
+function IconBasic() {
+  return (
+    <svg aria-hidden viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5">
+      <path d="M4 3.75A.75.75 0 014.75 3h2.5a.75.75 0 01.75.75v12.5a.75.75 0 01-.75.75h-2.5a.75.75 0 01-.75-.75V3.75zM11 8.75A.75.75 0 0111.75 8h2.5a.75.75 0 01.75.75v7.5a.75.75 0 01-.75.75h-2.5a.75.75 0 01-.75-.75v-7.5z" />
+    </svg>
+  );
+}
+
 function IconOrb() {
   return (
     <svg aria-hidden viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5">
@@ -55,6 +64,7 @@ const HUB_ICONS: Record<Exclude<LabHubView, "hub">, ReactNode> = {
   lab1: <IconLab1 />,
   e05Saliendo: <IconE05 />,
   orbBreakout: <IconOrb />,
+  basicStudies: <IconBasic />,
 };
 
 export function LabPane() {
@@ -82,6 +92,9 @@ export function LabPane() {
   }
   if (view === "orbBreakout") {
     return <LabOrbBreakoutPane onBack={() => openView("hub")} />;
+  }
+  if (view === "basicStudies") {
+    return <LabBasicStudiesPane onBack={() => openView("hub")} />;
   }
 
   return (
