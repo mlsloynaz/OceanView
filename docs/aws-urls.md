@@ -38,6 +38,7 @@ Quick reference for hosted OceanView in **us-east-1**. Region and IDs match the 
 | Admin | https://d1xsxf8zu41xgt.cloudfront.net/admin |
 | Premarket | https://d1xsxf8zu41xgt.cloudfront.net/premarket |
 | Operations | https://d1xsxf8zu41xgt.cloudfront.net/operations |
+| Desk | https://d1xsxf8zu41xgt.cloudfront.net/desk |
 
 Deploy: push to `main` → GitHub Actions → S3 sync → CloudFront invalidation. See [deploy-aws.md](./deploy-aws.md).
 

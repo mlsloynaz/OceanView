@@ -10,6 +10,7 @@ const primaryNav = [
   { to: todayPath(defaultTodayMode()), label: "Today", match: "/today", adminOnly: false },
   { to: alarmsPath(), label: "Alarms", match: "/alarms", adminOnly: false },
   { to: "/documents", label: "Documents", match: "/documents", adminOnly: false },
+  { to: "/desk", label: "Desk", match: "/desk", adminOnly: false },
   { to: "/research", label: "Research", match: "/research", adminOnly: true },
   { to: "/strategies", label: "Strategies", match: "/strategies", adminOnly: true },
   { to: "/universe", label: "Universe", match: "/universe", adminOnly: true },

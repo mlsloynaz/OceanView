@@ -24,6 +24,7 @@ import { TodayPage } from "@/features/today/TodayPage";
 import { TodayRedirect } from "@/features/today/TodayRedirect";
 import { todayPath, defaultTodayMode } from "@/features/today/lib/today-routes";
 import { DocumentsPage } from "@/features/documents/DocumentsPage";
+import { DeskPage } from "@/features/desk/DeskPage";
 
 export const router = createBrowserRouter([
   { path: "/login", element: <LoginPage /> },
@@ -117,6 +118,7 @@ export const router = createBrowserRouter([
       { path: "market/:mode", element: <MarketPage /> },
       { path: "documents", element: <DocumentsPage /> },
       { path: "documents/:slug", element: <DocumentsPage /> },
+      { path: "desk", element: <DeskPage /> },
       { path: "premarket", element: <PremarketPage /> },
       { path: "admin", element: <RequireAdmin><AdminPage /></RequireAdmin> },
       { path: "*", element: <RouteNotFound /> },
