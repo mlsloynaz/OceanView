@@ -12,12 +12,24 @@ const JOB_TITLES: Record<string, string> = {
   premarket: "Premarket",
   preselection: "Tickers SemiFinal",
   movement_profiles: "Movement profiles",
-  gap_forecast: "Gap forecast 15:25",
   orb_auto_monitor: "ORB auto monitor",
   orb5m_auto_monitor: "Movement Watch (legacy id)",
   movement_watch: "Movement Watch",
   trend_profile: "TrendProfile",
 };
+
+const HIDDEN_JOB_TYPES = new Set([
+  "gap_forecast",
+  "hour_regime_blocked",
+  "lab_orb_breakout",
+  "lab1_monitor",
+  "learning_outcomes",
+]);
+
+export function hiddenJobStatusType(jobType: string): boolean {
+  const key = jobType.trim().toLowerCase();
+  return HIDDEN_JOB_TYPES.has(key) || key.startsWith("board_");
+}
 
 export function jobTypeTitle(jobType: string): string {
   return JOB_TITLES[jobType] ?? jobType;
@@ -143,6 +155,7 @@ export function cardsFromJobs(jobs: JobStatusEntry[]): JobStatusCardModel[] {
     return idx === -1 ? order.length : idx;
   };
   return [...jobs]
+    .filter((job) => !hiddenJobStatusType(job.jobType))
     .sort((a, b) => rank(a.jobType) - rank(b.jobType) || a.jobType.localeCompare(b.jobType))
     .map(cardFromJob);
 }
