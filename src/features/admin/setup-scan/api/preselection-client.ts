@@ -7,6 +7,7 @@ import type {
   PreselectionResultResponse,
 } from "../types";
 import { apiFetch, getApiBaseUrl, readResponseBody } from "@/shared/api/api-fetch";
+import { dropRetiredStrategies } from "@/shared/lib/retired-strategies";
 
 const API_BASE = getApiBaseUrl();
 const USE_MOCK =
@@ -113,14 +114,20 @@ export async function getSetupScanResult(
   if (USE_MOCK) {
     await delay();
     const { tickers } = await getTickersCatalog();
-    return mergePreselectionWithCatalogActive({ ...MOCK_SETUP_SCAN_RESULT }, tickers);
+    return mergePreselectionWithCatalogActive(
+      {
+        ...MOCK_SETUP_SCAN_RESULT,
+        strategies: dropRetiredStrategies(MOCK_SETUP_SCAN_RESULT.strategies),
+      },
+      tickers,
+    );
   }
   const params = new URLSearchParams();
   if (runId?.trim()) params.set("runId", runId.trim());
   if (mode) params.set("mode", mode);
   const query = params.toString() ? `?${params.toString()}` : "";
   const { data } = await fetchJson<PreselectionResultResponse>(`/preselection/result${query}`);
-  return data;
+  return { ...data, strategies: dropRetiredStrategies(data.strategies) };
 }
 
 function isTerminalStatus(status: string | undefined): boolean {

@@ -1,5 +1,6 @@
 import type { PremarketResultResponse } from "../types";
 import { apiFetch, getApiBaseUrl, readResponseBody } from "@/shared/api/api-fetch";
+import { dropRetiredStrategies } from "@/shared/lib/retired-strategies";
 
 import { MOCK_DYNAMIC_CATALOG, MOCK_DYNAMIC_RULES, nextMockPremarketStart } from "./mock-data";
 import {
@@ -231,10 +232,13 @@ export function dynamicStrategiesApiBaseUrl(): string | null {
 export async function fetchDynamicCatalog(opts?: {
   force?: boolean;
 }): Promise<DynamicCatalogResponse> {
-  if (USE_MOCK) {
-    return MOCK_DYNAMIC_CATALOG;
-  }
-  return getDynamicCatalogCached(() => fetchJson("/dynamic-strategies/catalog"), opts);
+  const catalog = USE_MOCK
+    ? MOCK_DYNAMIC_CATALOG
+    : await getDynamicCatalogCached(() => fetchJson("/dynamic-strategies/catalog"), opts);
+  return {
+    ...catalog,
+    strategies: dropRetiredStrategies(catalog.strategies),
+  };
 }
 
 export async function fetchDynamicRules(opts?: {

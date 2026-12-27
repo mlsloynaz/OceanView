@@ -13,6 +13,7 @@ import type {
   TickerSnapshotItem,
 } from "../types";
 import { apiFetch, getApiBaseUrl, readResponseBody } from "@/shared/api/api-fetch";
+import { dropRetiredStrategies, isRetiredStrategy } from "@/shared/lib/retired-strategies";
 
 const API_BASE = getApiBaseUrl();
 const USE_MOCK = import.meta.env.VITE_USE_MOCK_MARKET === "true";
@@ -79,7 +80,8 @@ export async function fetchMarketContext(): Promise<MarketContextResponse> {
 }
 
 export async function fetchStrategiesCatalog(): Promise<StrategiesCatalogFile> {
-  return fetchJson<StrategiesCatalogFile>("/market/strategies");
+  const catalog = await fetchJson<StrategiesCatalogFile>("/market/strategies");
+  return { ...catalog, strategies: dropRetiredStrategies(catalog.strategies) };
 }
 
 export async function patchMarketStrategyActive(
@@ -97,21 +99,38 @@ export async function patchMarketStrategyActive(
 }
 
 export async function fetchStrategiesSnapshot(runId?: string | null) {
-  return fetchJson<{ runId: string; items: StrategySnapshotItem[] }>(
+  const payload = await fetchJson<{ runId: string; items: StrategySnapshotItem[] }>(
     withRunId("/market/strategies/snapshot", runId),
   );
+  return { ...payload, items: dropRetiredStrategies(payload.items) };
 }
 
 export async function fetchTickersSnapshot(runId?: string | null) {
-  return fetchJson<{ runId: string; items: TickerSnapshotItem[] }>(
+  const payload = await fetchJson<{ runId: string; items: TickerSnapshotItem[] }>(
     withRunId("/market/tickers/snapshot", runId),
   );
+  return {
+    ...payload,
+    items: (payload.items ?? []).map((item) => ({
+      ...item,
+      bestSignal:
+        item.bestSignal && !isRetiredStrategy(item.bestSignal.strategyId)
+          ? item.bestSignal
+          : null,
+      topStrategyEval:
+        item.topStrategyEval && !isRetiredStrategy(item.topStrategyEval.strategyId)
+          ? item.topStrategyEval
+          : null,
+      strategyFits: dropRetiredStrategies(item.strategyFits),
+    })),
+  };
 }
 
 export async function fetchRulesSnapshot(runId?: string | null) {
-  return fetchJson<{ runId: string; items: RuleSnapshotItem[] }>(
+  const payload = await fetchJson<{ runId: string; items: RuleSnapshotItem[] }>(
     withRunId("/market/rules/snapshot", runId),
   );
+  return { ...payload, items: dropRetiredStrategies(payload.items) };
 }
 
 export async function fetchStrategyDetail(

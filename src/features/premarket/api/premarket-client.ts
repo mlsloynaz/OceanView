@@ -5,6 +5,7 @@ import type {
 } from "../types";
 import { MOCK_PREMARKET_RESULT, nextMockPremarketStart } from "./mock-data";
 import { apiFetch, getApiBaseUrl, readResponseBody } from "@/shared/api/api-fetch";
+import { dropRetiredStrategies } from "@/shared/lib/retired-strategies";
 import {
   getPremarketResultCached,
   invalidatePremarketResultCache,
@@ -110,7 +111,10 @@ export async function fetchPremarketResult(
 ): Promise<PremarketResultResponse> {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 150));
-    const payload = { ...MOCK_PREMARKET_RESULT };
+    const payload = {
+      ...MOCK_PREMARKET_RESULT,
+      strategies: dropRetiredStrategies(MOCK_PREMARKET_RESULT.strategies),
+    };
     setPremarketResultCache(payload);
     return payload;
   }
@@ -119,13 +123,14 @@ export async function fetchPremarketResult(
   const force = opts?.force === true;
 
   try {
-    return await getPremarketResultCached(
+    const payload = await getPremarketResultCached(
       () =>
         fetchJson<PremarketResultResponse>(
           withRunId("/premarket/evaluate/result", wantRun || null),
         ),
       { force, runId: wantRun || null },
     );
+    return { ...payload, strategies: dropRetiredStrategies(payload.strategies) };
   } catch (err) {
     if (err instanceof PremarketApiError && err.code === "PREMARKET_NOT_FOUND") {
       invalidatePremarketResultCache();

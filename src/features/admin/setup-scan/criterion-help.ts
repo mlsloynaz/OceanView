@@ -7,9 +7,6 @@ export type CriterionHelp = {
 
 export const SETUP_SCAN_TIER_HELP =
   "Scores use strategy-specific D+1h / 15m setup checks. " +
-  "Inside BB 15M (E05): max 23 — Excellent ≥18 · Strong ≥14 · Moderate ≥10. " +
-  "Lateral BB15 + Gap (E04): max 10 — Excellent ≥8 · Strong ≥6 · Moderate ≥5 " +
-  "(primary: finish the day lateral on 15m). " +
   "Avoid flags do not subtract points but mark caution when other tiers apply.";
 
 export const CRITERION_HELP: Record<string, CriterionHelp> = {
