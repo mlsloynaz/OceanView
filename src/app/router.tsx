@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
+import { AlarmsLearningPage } from "@/features/alarms/AlarmsLearningPage";
 import { AlarmsPage } from "@/features/alarms/AlarmsPage";
 import { MovementGridWindow } from "@/features/alarms/MovementGridWindow";
 import { ThumbnailGridWindow } from "@/features/market/alarm/ThumbnailGridWindow";
@@ -57,6 +58,7 @@ export const router = createBrowserRouter([
       { path: "today", element: <TodayRedirect /> },
       { path: "today/:mode", element: <TodayPage /> },
       { path: "alarms", element: <AlarmsPage /> },
+      { path: "alarms/learning", element: <AlarmsLearningPage /> },
       { path: "alarms/:tab", element: <AlarmsRedirect /> },
       {
         path: "research",
