@@ -3,7 +3,7 @@ import { AlarmsPage } from "@/features/alarms/AlarmsPage";
 import { MovementGridWindow } from "@/features/alarms/MovementGridWindow";
 import { ThumbnailGridWindow } from "@/features/market/alarm/ThumbnailGridWindow";
 import { AlarmsRedirect } from "@/features/alarms/AlarmsRedirect";
-import { alarmsPath, defaultAlarmsTab } from "@/features/alarms/lib/alarm-routes";
+import { alarmsPath } from "@/features/alarms/lib/alarm-routes";
 import { AppShell } from "@/shared/components/layout/AppShell";
 import { RouteErrorFallback } from "@/shared/components/RouteErrorFallback";
 import { RouteNotFound } from "@/shared/components/RouteNotFound";
@@ -56,8 +56,8 @@ export const router = createBrowserRouter([
       { index: true, element: <Navigate to={todayPath(defaultTodayMode())} replace /> },
       { path: "today", element: <TodayRedirect /> },
       { path: "today/:mode", element: <TodayPage /> },
-      { path: "alarms", element: <AlarmsRedirect /> },
-      { path: "alarms/:tab", element: <AlarmsPage /> },
+      { path: "alarms", element: <AlarmsPage /> },
+      { path: "alarms/:tab", element: <AlarmsRedirect /> },
       {
         path: "research",
         element: (
@@ -110,7 +110,7 @@ export const router = createBrowserRouter([
       { path: "market", element: <MarketRedirect /> },
       {
         path: "market/alarm",
-        element: <Navigate to={alarmsPath(defaultAlarmsTab())} replace />,
+        element: <Navigate to={alarmsPath()} replace />,
       },
       { path: "market/:mode", element: <MarketPage /> },
       { path: "documents", element: <DocumentsPage /> },

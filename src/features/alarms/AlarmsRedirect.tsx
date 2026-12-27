@@ -1,7 +1,7 @@
 import { Navigate } from "react-router-dom";
-import { alarmsPath, defaultAlarmsTab } from "./lib/alarm-routes";
+import { alarmsPath } from "./lib/alarm-routes";
 
-/** `/alarms` → Movement / Breakout tab. */
+/** Old alarm tabs land on the grid page. */
 export function AlarmsRedirect() {
-  return <Navigate to={alarmsPath(defaultAlarmsTab())} replace />;
+  return <Navigate to={alarmsPath()} replace />;
 }

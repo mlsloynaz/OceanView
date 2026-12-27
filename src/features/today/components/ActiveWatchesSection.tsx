@@ -12,10 +12,10 @@ export function ActiveWatchesSection() {
     <TodaySection
       id="today-active-watches"
       title="Alarms"
-      subtitle="Monitoring moved off Live — open the Alarms page for strategy confirms and breakout watches"
+      subtitle="Open the Alarms page for the ticker grid and the alarms that fire on it"
       actions={
         <Link
-          to={alarmsPath("strategy")}
+          to={alarmsPath()}
           className="rounded-md bg-ocean-teal px-3 py-1.5 text-xs font-semibold text-ocean-deep hover:brightness-110"
         >
           Open Alarms
@@ -28,12 +28,8 @@ export function ActiveWatchesSection() {
           : "No watches polling"}
         {met > 0 ? ` · ${met} in enter/exit cycle` : ""}
         {". "}
-        <Link to={alarmsPath("strategy")} className="text-ocean-teal hover:underline">
-          Strategy confirms
-        </Link>
-        {" · "}
-        <Link to={alarmsPath("movement")} className="text-ocean-teal hover:underline">
-          Movement / Breakout
+        <Link to={alarmsPath()} className="text-ocean-teal hover:underline">
+          Alarm grid
         </Link>
       </p>
     </TodaySection>
