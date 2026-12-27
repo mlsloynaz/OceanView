@@ -24,6 +24,8 @@ describe("job status cards", () => {
     expect(hiddenJobStatusType("lab_orb_breakout")).toBe(true);
     expect(hiddenJobStatusType("lab1_monitor")).toBe(true);
     expect(hiddenJobStatusType("learning_outcomes")).toBe(true);
+    expect(hiddenJobStatusType("orb_auto_monitor")).toBe(true);
+    expect(hiddenJobStatusType("orb5m_auto_monitor")).toBe(true);
     expect(hiddenJobStatusType("board_prior_spy_20261104")).toBe(true);
     expect(hiddenJobStatusType("board_prior_nflx")).toBe(true);
     expect(hiddenJobStatusType("board_snap_nvda")).toBe(true);
@@ -40,6 +42,8 @@ describe("job status cards", () => {
       job("lab_orb_breakout"),
       job("lab1_monitor"),
       job("learning_outcomes"),
+      job("orb_auto_monitor"),
+      job("orb5m_auto_monitor"),
       job("board_prior_tsla"),
       job("board_prior_nflx_20261103"),
       job("board_prior_nvda"),

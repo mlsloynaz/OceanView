@@ -12,8 +12,6 @@ const JOB_TITLES: Record<string, string> = {
   premarket: "Premarket",
   preselection: "Tickers SemiFinal",
   movement_profiles: "Movement profiles",
-  orb_auto_monitor: "ORB auto monitor",
-  orb5m_auto_monitor: "Movement Watch (legacy id)",
   movement_watch: "Movement Watch",
   trend_profile: "TrendProfile",
 };
@@ -24,6 +22,8 @@ const HIDDEN_JOB_TYPES = new Set([
   "lab_orb_breakout",
   "lab1_monitor",
   "learning_outcomes",
+  "orb_auto_monitor",
+  "orb5m_auto_monitor",
 ]);
 
 export function hiddenJobStatusType(jobType: string): boolean {
